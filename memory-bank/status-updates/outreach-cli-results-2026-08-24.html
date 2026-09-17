@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Outreach Draft CLI — results</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230c0e12'/%3E%3Ctext x='6' y='23' font-size='16' fill='%234ade80'%3EOK%3C/text%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg: #0c0e12;
+      --surface: #161a21;
+      --surface-2: #1e232c;
+      --border: #2a3040;
+      --text: #e8ecf4;
+      --text-dim: #8b95a8;
+      --accent: #4f8cff;
+      --accent-glow: rgba(79, 140, 255, 0.15);
+      --red: #ff5c5c;
+      --green: #4ade80;
+      --amber: #fbbf24;
+      --purple: #a78bfa;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: var(--bg); color: var(--text); font-family: Outfit, "Segoe UI", system-ui, sans-serif; }
+    body { padding: 28px 20px 64px; max-width: 1080px; margin: 0 auto; }
+    .badge { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0.72rem; color: var(--green); background: rgba(74,222,128,0.12); border: 1px solid var(--green); border-radius: 999px; padding: 4px 10px; }
+    h1 { font-size: 2rem; font-weight: 700; margin: 12px 0 8px; }
+    .sub { color: var(--text-dim); font-size: 0.95rem; max-width: 62ch; line-height: 1.45; }
+    h2 { font-size: 1.05rem; margin: 28px 0 12px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-dim); }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; }
+    .pri { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0.65rem; text-transform: uppercase; }
+    .pri.high { color: var(--amber); }
+    .pri.medium { color: var(--green); }
+    .pri.critical { color: var(--red); }
+    .card h3 { margin: 6px 0 8px; font-size: 1.05rem; }
+    .card p { margin: 0; color: var(--text-dim); font-size: 0.92rem; line-height: 1.45; }
+    .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    @media (max-width: 700px) { .metrics { grid-template-columns: 1fr 1fr; } }
+    .metric { background: var(--surface-2); border-radius: 10px; padding: 14px; text-align: center; }
+    .metric b { display: block; font-size: 1.6rem; color: var(--green); }
+    .metric span { font-size: 0.75rem; color: var(--text-dim); }
+    .term { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0.78rem; background: #0a0c10; border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; white-space: pre-wrap; line-height: 1.45; }
+    .stderr { color: var(--amber); }
+    .stdout { color: var(--green); }
+    .next { background: rgba(79,140,255,0.12); border: 1px solid var(--accent); border-radius: 12px; padding: 16px 18px; }
+    .next code { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0.85rem; }
+    @media print { body { background: #fff; color: #111; } }
+  </style>
+</head>
+<body>
+  <span class="badge">COMPLETED</span>
+  <h1>The CLI writes a draft</h1>
+  <p class="sub">Riverline Sportsbook, tone direct, live helper + gpt-5.6-luna. Stdout is the draft. Stderr names the band. The OpenAI key is not in git.</p>
+
+  <div class="metrics">
+    <div class="metric"><b>17</b><span>unit/integration tests</span></div>
+    <div class="metric"><b>1</b><span>live e2e pass</span></div>
+    <div class="metric"><b>0.85</b><span>Riverline helper confidence</span></div>
+    <div class="metric"><b>12s</b><span>manual CLI wall time</span></div>
+  </div>
+
+  <h2>Manual run</h2>
+  <div class="term"><span class="stderr">gtm: band=allowlist confidence=0.85 attempt=1/3</span>
+<span class="stdout">Hi Jane,
+
+I'm reaching out from Acme. We help sportsbook operators automate repetitive support workflows and give agents faster ways to resolve cases that need review.
+
+Riverline Sportsbook's high withdrawal volume, KYC questions, and promo eligibility disputes likely create a steady support load, with sharper spikes on big game days. These requests are good candidates for automation because many follow repeatable rules, while exceptions still need human handling.
+
+Acme helps contain common questions, guide agents with consistent responses, and route sensitive cases for review. That can reduce repetitive tickets and shorten resolution time without removing control from your support team.
+
+Would you be open to a short 15-minute call next week to see if this could help Riverline Sportsbook?
+
+Best,
+Acme</span></div>
+
+  <h2>What landed</h2>
+  <div class="grid">
+    <div class="card">
+      <div class="pri medium">Medium</div>
+      <h3>Helper trust</h3>
+      <p>Zod parse. Bands at 0.4 and 0.7. Fail open after 15s and two retries. Crypto flag only if the description claims crypto. Fake Widgets at 0.12 is why the low band exists.</p>
+    </div>
+    <div class="card">
+      <div class="pri medium">Medium</div>
+      <h3>Generation</h3>
+      <p>Responses API, gpt-5.6-luna, effort max. Unslop patterns once. Brief examples split so they do not teach 32-word sentences. Structured body via Zod.</p>
+    </div>
+    <div class="card">
+      <div class="pri medium">Medium</div>
+      <h3>Constraints</h3>
+      <p>Strip em dash, Furthermore/Additionally, extra !, fantastic. One regenerate for sentence length and repeated starters. Then print.</p>
+    </div>
+    <div class="card">
+      <div class="pri high">High</div>
+      <h3>Still on you</h3>
+      <p>Create a GitHub repo. Push main. Tag the reviewer before 10pm ET. Do not commit .env.</p>
+    </div>
+  </div>
+
+  <h2>Your next action</h2>
+  <div class="next">
+    <p>Push this folder to a new public GitHub repo and tag <code>the reviewer</code> in a comment or README note. Deadline is 10pm ET today.</p>
+  </div>
+</body>
+</html>

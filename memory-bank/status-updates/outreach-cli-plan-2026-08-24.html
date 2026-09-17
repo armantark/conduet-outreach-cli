@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Outreach Draft CLI — pre-implementation plan</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230c0e12'/%3E%3Ctext x='6' y='23' font-size='16' fill='%234f8cff'%3EC%3C/text%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg: #0c0e12;
+      --surface: #161a21;
+      --surface-2: #1e232c;
+      --border: #2a3040;
+      --text: #e8ecf4;
+      --text-dim: #8b95a8;
+      --accent: #4f8cff;
+      --accent-glow: rgba(79, 140, 255, 0.15);
+      --red: #ff5c5c;
+      --green: #4ade80;
+      --amber: #fbbf24;
+      --purple: #a78bfa;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: var(--bg); color: var(--text); font-family: Outfit, "Segoe UI", system-ui, sans-serif; }
+    body { padding: 28px 20px 64px; max-width: 1080px; margin: 0 auto; }
+    .badge { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0.72rem; color: var(--accent); background: var(--accent-glow); border: 1px solid var(--accent); border-radius: 999px; padding: 4px 10px; letter-spacing: 0.06em; }
+    h1 { font-size: 2rem; font-weight: 700; margin: 12px 0 8px; }
+    .sub { color: var(--text-dim); font-size: 0.95rem; max-width: 62ch; line-height: 1.45; }
+    h2 { font-size: 1.05rem; margin: 32px 0 12px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-dim); }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; }
+    .card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.35); }
+    .pri { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.08em; }
+    .pri.critical { color: var(--red); }
+    .pri.high { color: var(--amber); }
+    .pri.medium { color: var(--green); }
+    .pri.polish { color: var(--purple); }
+    .card h3 { margin: 6px 0 8px; font-size: 1.05rem; }
+    .card p { margin: 0; color: var(--text-dim); font-size: 0.92rem; line-height: 1.45; }
+    .file { display: inline-block; background: var(--surface-2); font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0.65rem; padding: 2px 7px; border-radius: 6px; margin: 8px 6px 0 0; }
+    .pipe { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; }
+    .stage { flex: 1 1 140px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px; min-width: 120px; }
+    .stage .n { font-family: "JetBrains Mono", ui-monospace, monospace; color: var(--accent); font-size: 0.7rem; }
+    .stage strong { display: block; margin: 4px 0; font-size: 0.88rem; }
+    .stage span { color: var(--text-dim); font-size: 0.78rem; line-height: 1.35; }
+    .bands { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    @media (max-width: 700px) { .bands { grid-template-columns: 1fr; } }
+    .band { border-radius: 10px; padding: 12px; border: 1px solid var(--border); }
+    .band.low { background: rgba(255,92,92,0.08); }
+    .band.mid { background: rgba(251,191,36,0.08); }
+    .band.high { background: rgba(74,222,128,0.08); }
+    .band .t { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0.72rem; }
+    .steps { list-style: none; padding: 0; margin: 0; }
+    .steps li { display: grid; grid-template-columns: 36px 1fr; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+    .num { width: 28px; height: 28px; background: var(--accent); color: #0c0e12; font-weight: 700; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; }
+    .mock { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0.72rem; background: #0a0c10; border: 1px dashed var(--border); border-radius: 8px; padding: 10px 12px; color: var(--text-dim); white-space: pre-wrap; }
+    .stdout { color: var(--green); }
+    .stderr { color: var(--amber); }
+    .warn { background: rgba(251,191,36,0.1); border: 1px solid var(--amber); border-radius: 10px; padding: 12px 14px; color: var(--amber); font-size: 0.9rem; }
+    @media print { body { background: #fff; color: #111; } }
+  </style>
+</head>
+<body>
+  <span class="badge">PRE-IMPLEMENTATION PLAN</span>
+  <h1>Outreach Draft CLI</h1>
+  <p class="sub">A Acme operator runs this CLI. The CLI writes one cold Outreach Draft to stdout. The CLI does not send mail. Alex reviews the seams: helper trust, prompt, Constraints.</p>
+
+  <div class="warn">Due 10pm ET on 24 Aug 2026. Scope is the locked grill. No UI. No second model. The OpenAI key stays in <code>.env</code>. Do not commit it.</div>
+
+  <h2>Pipeline</h2>
+  <div class="pipe">
+    <div class="stage"><div class="n">01</div><strong>readline</strong><span>Recipient, Prospect, Company Description, Tone.</span></div>
+    <div class="stage"><div class="n">02</div><strong>GTM helper</strong><span>15s timeout. 2 retries. Fail open.</span></div>
+    <div class="stage"><div class="n">03</div><strong>Band + allowlist</strong><span>Description wins on conflict. Crypto only if the description claims it.</span></div>
+    <div class="stage"><div class="n">04</div><strong>Luna max</strong><span>Responses API. Structured body. Unslop patterns once.</span></div>
+    <div class="stage"><div class="n">05</div><strong>Constraints</strong><span>Strip mechanical bans. One retry for sentence length and starters.</span></div>
+    <div class="stage"><div class="n">06</div><strong>Print</strong><span>stdout = draft. stderr = band and failures.</span></div>
+  </div>
+
+  <h2>Confidence bands</h2>
+  <div class="bands">
+    <div class="band low"><div class="t">confidence &lt; 0.4</div><strong>Discard helper</strong><p>Use the Company Description only. Fake Widgets returned a full payload at 0.12. Presence of fields is not proof.</p></div>
+    <div class="band mid"><div class="t">0.4 – 0.7</div><strong>Soft hints</strong><p>Use companyType, vertical, and supportMotion. Drop fields that conflict with the description.</p></div>
+    <div class="band high"><div class="t">≥ 0.7</div><strong>Allowlist</strong><p>Also ticket drivers, compliance themes, regions, KYC intensity. Unknown enums are hint text. Do not invent a story.</p></div>
+  </div>
+
+  <h2>Locked decisions</h2>
+  <div class="grid">
+    <div class="card">
+      <div class="pri critical">Critical</div>
+      <h3>Human claim wins</h3>
+      <p>The Company Description is the claim about this Prospect. The GTM Profile is untrusted. ApexPay: description says payments and crypto. Helper said platform and not crypto at 0.66. Do not assert helper facts that conflict.</p>
+    </div>
+    <div class="card">
+      <div class="pri high">High</div>
+      <h3>gpt-5.6-luna @ max</h3>
+      <p>Call <code>client.responses.create</code>. Default model gpt-5.6-luna. Effort max. Overrides: OPENAI_MODEL, OPENAI_REASONING_EFFORT. TypeScript + Zod + structured draft body.</p>
+      <span class="file">src/draft/generate.ts</span>
+    </div>
+    <div class="card">
+      <div class="pri high">High</div>
+      <h3>Prompt, once each</h3>
+      <p>Unslop pattern list verbatim. Drop Process and Adding-soul. Commercial cold-email register override. Both brief drafts as the taste pair. Skeleton for field order. Acme, not a product dump. AcmeLM only if it earns one sentence.</p>
+      <span class="file">src/draft/prompt.ts</span>
+      <span class="file">prompts/unslop-patterns.md</span>
+    </div>
+    <div class="card">
+      <div class="pri medium">Medium</div>
+      <h3>Constraint pass</h3>
+      <p>Strip em dash, leading Furthermore/Additionally, extra !, and the word fantastic. If a sentence is longer than 30 words or two consecutive sentences start with the same word, regenerate once. Then print the draft.</p>
+      <span class="file">src/draft/constraints.ts</span>
+    </div>
+  </div>
+
+  <h2>IO contract</h2>
+  <div class="grid">
+    <div class="card">
+      <div class="pri medium">stdout</div>
+      <h3>The draft only</h3>
+      <div class="mock stdout">Hi Jane,
+
+I'm reaching out from Acme...
+
+Best, Acme</div>
+    </div>
+    <div class="card">
+      <div class="pri high">stderr</div>
+      <h3>Band, helper, retry</h3>
+      <div class="mock stderr">gtm: timeout after 15s, retry 1/2
+gtm: band=description_only reason=helper_unavailable
+constraints: stripped 1 em dash; regenerated once</div>
+    </div>
+  </div>
+
+  <h2>Build order</h2>
+  <ol class="steps">
+    <li><div class="num">1</div><div>Create the Node TypeScript project. Add openai, zod, dotenv. Ignore .env. <span class="file">package.json</span><span class="file">.gitignore</span></div></li>
+    <li><div class="num">2</div><div>Parse the helper with Zod. Time out at 15s. Retry twice. Slice by confidence. <span class="file">src/gtm/</span></div></li>
+    <li><div class="num">3</div><div>Build the prompt and call Luna. Check Constraints. Print. <span class="file">src/draft/</span><span class="file">src/cli.ts</span></div></li>
+    <li><div class="num">4</div><div>Add unit tests for bands, allowlist, and Constraints. Add mocked helper and OpenAI tests. Add one live e2e behind an env flag. <span class="file">tests/</span></div></li>
+    <li><div class="num">5</div><div>Write the README for the walkthrough. Include confidence reasoning. Note K2/Opus 3 as later work.</div></li>
+  </ol>
+
+  <h2>Out of scope</h2>
+  <p class="sub">Web UI. Batch mode. CRM. A second rewrite model. AcmeLM homepage metrics in the draft. The OpenAI key from the brief in git.</p>
+</body>
+</html>
